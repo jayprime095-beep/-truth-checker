@@ -7,3 +7,5 @@ python-multipart
 opencv-python-headless
 pillow
 boto3
+
+argon2-cffi
