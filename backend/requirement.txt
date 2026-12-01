@@ -9,3 +9,5 @@ pillow
 boto3
 
 argon2-cffi
+
+resend
