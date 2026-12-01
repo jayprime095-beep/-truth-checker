@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Truth Checker — MVP</title>
+<link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+
+
+<header>
+  <div class="brand">TRUTH <span>CHECKERS</span> <small style="font-size:11px;color:#b9c9e5">V10</small></div>
+  <div style="position:relative">
+    <button id="menuButton" class="secondary" aria-label="Open menu" style="background:#263a5b;color:white;font-size:25px;padding:4px 14px;min-width:44px">⋮</button>
+    <div id="menuPanel" class="hidden" style="position:absolute;right:0;top:48px;z-index:5;background:white;color:#142238;border:1px solid #e4eaf2;border-radius:12px;min-width:190px;box-shadow:0 10px 30px #0002;padding:7px">
+      <button class="menuItem" data-open="register" style="display:block;width:100%;text-align:left;background:white;color:#142238;padding:12px;cursor:pointer">Register business</button>
+      <button class="menuItem" data-open="history" style="display:block;width:100%;text-align:left;background:white;color:#142238;padding:12px;cursor:pointer">Scan history</button>
+      <button class="menuItem" data-open="compare" style="display:block;width:100%;text-align:left;background:white;color:#142238;padding:12px;cursor:pointer">Compare image</button>
+      <button class="menuItem" data-open="report" style="display:block;width:100%;text-align:left;background:white;color:#142238;padding:12px;cursor:pointer">Report</button>
+      <button class="menuItem" data-open="products" style="display:block;width:100%;text-align:left;background:white;color:#142238;padding:12px;cursor:pointer">Product Registration</button>
+      <button class="menuItem" data-open="company" style="display:block;width:100%;text-align:left;background:white;color:#142238;padding:12px;cursor:pointer">Company Portal</button>
+      <button class="menuItem" data-open="admin" style="display:block;width:100%;text-align:left;background:white;color:#142238;padding:12px;cursor:pointer">Administrator Login</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<div class="intro"><h1>Scan to verify</h1><p>Point your camera at the product's QR code or barcode. No website links or product searches.</p></div>
+<section id="scan" class="panel active">
+<div class="grid">
+<div class="card"><h2>Product scanner</h2>
+<div class="camera" id="camera"><div class="placeholder" id="placeholder">▦<b>Ready to scan</b><span class="small">The camera starts automatically. Point it at the code printed on the product.</span></div><video id="video" class="hidden" playsinline></video></div>
+
+<div id="scannedCode" class="muted" style="margin-top:12px">Waiting for product scan.</div>
+<div style="margin-top:12px">
+  <label for="manualProductCode"><b>Or enter product code manually</b></label>
+  <input id="manualProductCode" type="text" placeholder="Enter product code, e.g. TC-TEST-001" style="width:100%;padding:12px;margin-top:6px;border:1px solid var(--line);border-radius:8px">
+  <button type="button" id="manualVerifyBtn" class="secondary" style="margin-top:8px">Verify entered code</button>
+</div>
+<div class="actions"><button id="verifyBtn" disabled>Verify product</button><button class="secondary" id="clearBtn">Scan another product</button></div>
+<div class="result" id="result"></div>
+</div>
+<div class="card"><h2>What happens next?</h2>
+<p class="muted">1. Scan the code on the product.<br>2. Tap <b>Verify product</b>.<br>3. Truth Checkers displays the product details and verification result.</p>
+<div class="notice">Demo mode: product records and scan counts are stored in this browser only. This prototype stores data in this browser only. Cross-device alerts require a shared backend.</div>
+</div></div>
+</section>
+<section id="register" class="panel">\n<div class="panel-back"><button type="button" class="secondary backToScanner">← Back to scanner</button></div>
+<div class="card" style="max-width:760px;margin:auto">
+<h2>Register your business</h2>
+<p class="muted">Complete each group in order. You must finish the current group before moving to the next one.</p>
+<div class="wizard-progress" style="display:flex;gap:6px;margin:18px 0">
+ <div class="step-pill active">1. Business</div><div class="step-pill">2. Owner</div><div class="step-pill">3. Products</div><div class="step-pill">4. Documents</div><div class="step-pill">5. Security</div>
+</div>
+<form id="businessWizard">
+<div class="wizard-step">
+<h3>1. Business information</h3>
+<label>Business name *</label><input name="businessName" required placeholder="Registered business name">
+<label>Business type *</label><select name="businessType" required><option value="">Select business type</option><option>Manufacturer</option><option>Distributor</option><option>Importer</option></select>
+<label>CAC registration number *</label><input name="cacNumber" required placeholder="CAC registration number">
+<label>CAC registration certificate *</label><input name="cacCertificate" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
+<label>Business address *</label><textarea name="businessAddress" required rows="2" placeholder="Full business address"></textarea>
+<div class="product-row"><div><label>Country *</label><select name="country" id="businessCountry" required><option value="">Select an African country</option><option>Algeria</option><option>Angola</option><option>Benin</option><option>Botswana</option><option>Burkina Faso</option><option>Burundi</option><option>Cabo Verde</option><option>Cameroon</option><option>Central African Republic</option><option>Chad</option><option>Comoros</option><option>Democratic Republic of the Congo</option><option>Republic of the Congo</option><option>Côte d’Ivoire</option><option>Djibouti</option><option>Egypt</option><option>Equatorial Guinea</option><option>Eritrea</option><option>Eswatini</option><option>Ethiopia</option><option>Gabon</option><option>The Gambia</option><option>Ghana</option><option>Guinea</option><option>Guinea-Bissau</option><option>Kenya</option><option>Lesotho</option><option>Liberia</option><option>Libya</option><option>Madagascar</option><option>Malawi</option><option>Mali</option><option>Mauritania</option><option>Mauritius</option><option>Morocco</option><option>Mozambique</option><option>Namibia</option><option>Niger</option><option>Nigeria</option><option>Rwanda</option><option>São Tomé and Príncipe</option><option>Senegal</option><option>Seychelles</option><option>Sierra Leone</option><option>Somalia</option><option>South Africa</option><option>South Sudan</option><option>Sudan</option><option>Tanzania</option><option>Togo</option><option>Tunisia</option><option>Uganda</option><option>Zambia</option><option>Zimbabwe</option></select></div><div><label>State / Region *</label><select name="state" id="businessState" required><option value="">Select country first</option></select></div></div>
+<label>Business phone number *</label><input name="businessPhone" type="tel" required placeholder="+234...">
+<label>Business email address *</label><input name="businessEmail" type="email" required placeholder="name@company.com">
+</div>
+<div class="wizard-step hidden">
+<h3>2. Owner information</h3>
+<label>Owner's full name *</label><input name="ownerName" required>
+<label>Phone number *</label><input name="ownerPhone" type="tel" required placeholder="+234...">
+<label>Email address *</label><input name="ownerEmail" type="email" required>
+<label>Means of identification *</label><select name="idType" required><option value="">Select identification</option><option>NIN</option><option>Driver's licence</option><option>International passport</option></select>
+<label>Identification document *</label><input name="idDocument" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
+</div>
+<div class="wizard-step hidden">
+<h3>3. Product information</h3>
+<label>Product name *</label><input name="productName" required>
+<label>Product category *</label><select name="productCategory" id="productCategory" required><option value="">Select product category</option>
+<option>Food and Beverages</option><option>Drugs and Medicines</option><option>Cosmetics and Skincare</option><option>Hair and Beauty Products</option><option>Personal Care Products</option><option>Medical Devices and Equipment</option><option>Herbal Medicines</option><option>Vitamins and Supplements</option><option>Electronics and Gadgets</option><option>Mobile Phones and Accessories</option><option>Computers and Computer Accessories</option><option>Home Appliances</option><option>Clothing and Fashion</option><option>Shoes and Footwear</option><option>Bags and Luggage</option><option>Watches and Jewellery</option><option>Automobile Parts and Accessories</option><option>Building and Construction Materials</option><option>Electrical Equipment</option><option>Furniture and Home Decor</option><option>Household Cleaning Products</option><option>Chemicals and Industrial Products</option><option>Agricultural Products</option><option>Pesticides and Agrochemicals</option><option>Baby Products</option><option>Toys and Games</option><option>Sports and Fitness Equipment</option><option>Stationery and Office Supplies</option><option>Books and Educational Materials</option><option>Perfumes and Fragrances</option><option>Paints and Coatings</option><option>Lubricants and Engine Oils</option><option>Kitchenware and Cooking Equipment</option><option>Pet Products and Veterinary Supplies</option><option>Security and Safety Equipment</option><option>Solar Products and Renewable Energy Equipment</option><option>Industrial Machinery and Tools</option><option>Packaging Materials</option><option>Automotive Fluids</option><option>Other Products</option></select>
+<label>Product subcategory *</label><input name="productSubcategory" required placeholder="Enter the exact product type">
+<label>Product description *</label><textarea name="productDescription" required rows="3"></textarea>
+<label>Product images *</label><input name="productImages" type="file" accept="image/*" multiple required>
+<label>Brand name *</label><input name="brandName" required>
+<label>Product manufacturing location *</label><input name="manufacturingLocation" required placeholder="City, state, country">
+<div id="nafdacFields" class="notice hidden"><b>NAFDAC information</b><p class="small">This category is marked as requiring NAFDAC registration in this demo.</p><label>NAFDAC registration number *</label><input name="nafdacNumber" id="nafdacNumber" placeholder="Enter NAFDAC number"></div>
+</div>
+<div class="wizard-step hidden">
+<h3>4. Verification documents</h3>
+<p class="muted">Upload clear copies. NAFDAC and other regulatory documents are required only where applicable.</p>
+<label>CAC certificate (required) *</label><input name="cacDoc" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
+<label>Trademark certificate (if available)</label><input name="trademarkDoc" type="file" accept=".pdf,.jpg,.jpeg,.png">
+<div id="nafdacDocumentFields" class="hidden">
+<label>NAFDAC registration number *</label><input name="nafdacDocNumber" id="nafdacDocNumber" placeholder="NAFDAC number">
+<label>NAFDAC certificate / product authorization document *</label><input name="authorizationDoc" id="authorizationDoc" type="file" accept=".pdf,.jpg,.jpeg,.png">
+</div>
+<label>Other product authorization documents (if available)</label><input name="otherAuthorization" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple>
+</div>
+<div class="wizard-step hidden">
+<h3>5. Account security</h3>
+<label>Password *</label><input name="password" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters">
+<label>Confirm password *</label><input name="confirmPassword" type="password" minlength="8" required autocomplete="new-password">
+<label>Verification method *</label><select name="otpMethod" required><option value="">Choose verification method</option><option>Email OTP</option><option>Phone OTP</option></select>
+<div class="notice">Demo only: OTP delivery and password-based account creation are not connected yet. Do not use a real password or sensitive identity documents in this prototype.</div>
+</div>
+<div class="actions" style="justify-content:space-between;margin-top:20px">
+<button type="button" class="secondary" id="wizardBack" disabled>Back</button>
+<span id="wizardStepLabel" class="muted">Step 1 of 5</span>
+<button type="button" id="wizardNext">Next</button>
+<button type="submit" id="wizardSubmit" class="hidden">Submit registration</button>
+</div>
+<p id="businessMessage" class="muted" role="status"></p>
+</form>
+</div></section>
+<section id="compare" class="panel">
+<div class="panel-back"><button type="button" class="secondary backToScanner">← Back to scanner</button></div>
+<div class="card"><h2>Compare product images</h2><p class="muted">Choose an approved registered business first. Its approved product images are the trusted reference — users cannot upload or replace the original image.</p>
+<div class="product-row"><div><label for="compareCountry">Country (Africa only)</label><select id="compareCountry" required><option value="">Select African country</option><option>Algeria</option><option>Angola</option><option>Benin</option><option>Botswana</option><option>Burkina Faso</option><option>Burundi</option><option>Cabo Verde</option><option>Cameroon</option><option>Central African Republic</option><option>Chad</option><option>Comoros</option><option>Democratic Republic of the Congo</option><option>Republic of the Congo</option><option>Côte d’Ivoire</option><option>Djibouti</option><option>Egypt</option><option>Equatorial Guinea</option><option>Eritrea</option><option>Eswatini</option><option>Ethiopia</option><option>Gabon</option><option>The Gambia</option><option>Ghana</option><option>Guinea</option><option>Guinea-Bissau</option><option>Kenya</option><option>Lesotho</option><option>Liberia</option><option>Libya</option><option>Madagascar</option><option>Malawi</option><option>Mali</option><option>Mauritania</option><option>Mauritius</option><option>Morocco</option><option>Mozambique</option><option>Namibia</option><option>Niger</option><option>Nigeria</option><option>Rwanda</option><option>São Tomé and Príncipe</option><option>Senegal</option><option>Seychelles</option><option>Sierra Leone</option><option>Somalia</option><option>South Africa</option><option>South Sudan</option><option>Sudan</option><option>Tanzania</option><option>Togo</option><option>Tunisia</option><option>Uganda</option><option>Zambia</option><option>Zimbabwe</option></select></div><div><label for="compareState">State / Region</label><select id="compareState" disabled required><option value="">Select country first</option></select></div></div><p class="small muted">Choose a country and state from the lists. You do not need to type them.</p>
+<label for="compareBusiness">1. Search for an approved business</label><input id="compareBusiness" list="approvedBusinessOptions" placeholder="Start typing a business name (e.g. Pepsi)"><datalist id="approvedBusinessOptions"></datalist><p id="businessSearchHint" class="small muted">A sample approved business is preloaded so you can test the flow: Coca-Cola Nigeria Limited.</p>
+<div id="productPickerWrap" class="hidden"><label for="compareProduct">2. Select the particular product</label><select id="compareProduct"><option value="">Choose a product</option></select><div id="trustedProductInfo" class="muted small"></div></div>
+<div id="comparisonWorkspace" class="hidden"><p><b>3. Choose what you want to compare</b></p><p class="muted small">Select one or more features. You do not have to compare every feature.</p><div class="product-row" id="compareChecks"></div>
+<label for="userImages">4. Upload one or multiple photos of the product you want to check</label><input id="userImages" type="file" accept="image/*" multiple><div id="userPreviews" class="product-row" style="margin-top:12px"></div>
+<div class="notice"><b>Free AI image matching — no API key required.</b><br>The demo runs an open-source CLIP image model in your browser using Transformers.js. The model downloads the first time you use it; an internet connection is required. No Gemini key or paid API account is needed.</div>
+<div class="actions"><button id="runCompare">Run AI image comparison</button></div><div id="compareResult" class="result"></div></div>
+<div class="notice">The reference image comes from the selected business's approved product record. This prototype supports manual visual review only; it does not yet use AI to decide authenticity. A production system should allow only approved businesses/admins to publish and update trusted reference images.</div></div>
+</section>
+<section id="report" class="panel">
+<div class="panel-back"><button type="button" class="secondary backToScanner">← Back to scanner</button></div>
+<div class="card" style="max-width:760px;margin:auto"><h2>Report a suspicious or fake product</h2><p class="muted">Tell us which company and product the report concerns. Product, area and image are optional.</p>
+<label>Company name *</label><input id="reportCompany" required placeholder="Enter the company / manufacturer name"><label>Product (optional)</label><input id="reportName" placeholder="Enter product name if known"><label>Details *</label><textarea id="reportDetails" rows="4" placeholder="Describe what happened, what looks suspicious, and any useful information"></textarea><div class="product-row"><div><label>Country *</label><select id="reportCountry" required><option value="">Select an African country</option></select></div><div><label>State / Region *</label><select id="reportState" required disabled><option value="">Select country first</option></select></div></div><label>Area (optional)</label><input id="reportArea" placeholder="e.g. Ikeja, Wuse, Bodija"><label>Image (optional)</label><input id="reportPhoto" type="file" accept="image/*"><p class="small muted">Your report will be sent for review. An image is optional, but can help reviewers understand the report.</p><div class="actions"><button id="submitReport">Submit report</button></div><div id="reportMessage" class="muted" role="status"></div></div>
+</section>
+<section id="history" class="panel">\n<div class="panel-back"><button type="button" class="secondary backToScanner">← Back to scanner</button></div>
+<div class="card"><h2>Scan history</h2><div class="stats"><div class="stat"><strong id="dashScans">0</strong><span>Total scans</span></div><div class="stat"><strong id="dashFlags">0</strong><span>Flagged codes</span></div><div class="stat"><strong id="dashProducts">3</strong><span>Product records</span></div></div>
+<div style="overflow:auto"><table><thead><tr><th>Time</th><th>Code</th><th>Product</th><th>Scan #</th><th>Result</th></tr></thead><tbody id="historyRows"><tr><td colspan="5" class="muted">No scans yet.</td></tr></tbody></table></div>
+<div class="actions"><button class="secondary" type="button" onclick="openPanel('products')">Admin: product approval & records</button></div><h2 style="margin-top:22px">Business registration approvals</h2><div id="businessRows" class="muted">No business registrations yet.</div><h2 style="margin-top:22px">Counterfeit reports</h2><div id="reportRows" class="muted">No reports yet.</div><h2 style="margin-top:22px">Counterfeit activity hotspots</h2><p class="muted">Areas with 3 or more reports are escalated to higher-authority review in this demo.</p><div id="hotspotRows" class="muted">No hotspots yet.</div><div class="actions"><button class="danger" id="resetData">Reset demo activity</button></div></div>
+</section>
+<section id="products" class="panel">
+    
+<div class="grid"><div class="card"><h2>Add or edit a product</h2><label>Product code</label><input id="pCode" placeholder="Unique QR/barcode value"><label>Product name</label><input id="pName" placeholder="Product name"><label>Brand</label><input id="pBrand" placeholder="Brand name"><label>Expiry date</label><input id="pExpiry" type="date"><label>Batch number</label><input id="pBatch" placeholder="Batch / lot number"><label>Manufacturer name</label><input id="pManufacturer" placeholder="Manufacturer"><label>Product registration number</label><input id="pRegNumber" placeholder="Registration number"><label>Production location</label><input id="pProduction" placeholder="City, state, country"><label>Product image URL</label><input id="pImage" type="url" placeholder="https://..."><label>Safety tip</label><textarea id="pSafety" rows="2" placeholder="Storage, usage or safety advice"></textarea><label>Record type</label><select id="pType"><option value="LEGIT">Known legitimate</option><option value="FAKE">Known fake / invalid</option></select><label>Registered business</label><select id="pBusiness"><option value="">Select an approved business</option></select><label>Product approval status</label><select id="pApproval"><option value="APPROVED">Approved by admin</option><option value="PENDING">Pending admin approval</option><option value="REJECTED">Rejected</option></select><div class="actions"><button id="saveProduct">Save product</button><button class="secondary" id="clearProduct">Clear form</button></div><p class="small">Demo administrator area: manage the product records used by the scanner.</p></div>
+<div class="card"><h2>Saved product records</h2><div style="overflow:auto"><table><thead><tr><th>Code</th><th>Product</th><th>Type</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div></div></div>
+</section>
+
+
+<!-- COMPANY PORTAL -->
+<section id="company" class="panel">
+  <div class="card" style="max-width:760px;margin:auto">
+    <h2>Company Portal</h2>
+    <p class="muted">Secure access for approved manufacturers, distributors and importers.</p>
+
+    <div id="companyLoginSection">
+      <h3>Administrator Login</h3>
+      <label>Email address</label>
+      <input id="companyLoginEmail" type="email" autocomplete="username" placeholder="Your registered email">
+
+      <label>Password</label>
+      <input id="companyLoginPassword" type="password" autocomplete="current-password" placeholder="Your administrator password">
+
+      <div class="actions">
+        <button type="button" id="companyLoginButton">Sign In</button>
+      </div>
+    </div>
+
+    <div id="companyWorkspace" class="hidden">
+      <hr>
+      <h3>Administrator Workspace</h3>
+      <p id="companyWelcome" class="muted"></p>
+
+      <div class="actions">
+        <button type="button" class="secondary" id="companyLogoutButton">Log Out</button>
+      </div>
+
+      <hr>
+      <h3>Security Verification</h3>
+      <p class="muted">A separate six-digit PIN and email OTP are required before creating each production batch.</p>
+
+      <div id="companyPinSetupSection" class="hidden">
+        <h4>Set up your security PIN</h4>
+        <button type="button" id="companyRequestPinSetupOtpButton">
+  Send PIN Setup Email Code
+</button>
+
+<label>PIN Setup Email Code</label>
+<input
+  id="companyPinSetupOtp"
+  type="text"
+  inputmode="numeric"
+  maxlength="6"
+  placeholder="Enter the six-digit email code"
+>
+        <label>New six-digit PIN</label>
+        <input id="companyNewPin" type="password" inputmode="numeric" maxlength="6" placeholder="Six digits">
+
+        <label>Confirm six-digit PIN</label>
+        <input id="companyConfirmPin" type="password" inputmode="numeric" maxlength="6" placeholder="Repeat PIN">
+
+        <div class="actions">
+          <button type="button" id="companySetupPinButton">Set Up PIN</button>
+        </div>
+      </div>
+
+      <div id="companyPinVerifySection">
+        <label>Administrator PIN</label>
+        <input id="companyPin" type="password" inputmode="numeric" maxlength="6" placeholder="Enter six-digit PIN">
+
+        <div class="actions">
+          <button type="button" id="companyVerifyPinButton">Verify PIN</button>
+        </div>
+      </div>
+
+      <div id="companyOtpSection" class="hidden">
+        <p id="companyOtpMessage" class="muted">Enter the security code sent to your registered email.</p>
+
+        <div class="actions">
+          <button type="button" id="companyRequestOtpButton">Send Email OTP</button>
+        </div>
+
+        <label>Email OTP</label>
+        <input id="companyOtp" type="text" inputmode="numeric" maxlength="6" placeholder="Enter six-digit OTP">
+
+        <div class="actions">
+          <button type="button" id="companyVerifyOtpButton">Verify OTP</button>
+        </div>
+      </div>
+
+      <div id="companyStatus" class="notice hidden" role="status"></div>
+
+      <hr>
+      <h3>Create Production Batch</h3>
+      <p class="muted">Only independently approved catalogue products can be selected.</p>
+
+      <label>Approved catalogue product *</label>
+      <select id="companyCatalogueProduct">
+        <option value="">Load approved products first</option>
+      </select>
+
+      <div class="actions">
+        <button type="button" class="secondary" id="companyLoadCatalogueButton">Load Approved Products</button>
+      </div>
+
+      <label>Batch / lot number *</label>
+      <input id="companyBatchNumber" placeholder="e.g. PEPSI-2026-001">
+
+      <label>Production quantity *</label>
+      <input id="companyBatchQuantity" type="number" min="1" max="10000" value="10">
+
+      <label>Production date *</label>
+      <input id="companyProductionDate" type="date">
+
+      <label>Expiry date *</label>
+      <input id="companyExpiryDate" type="date">
+
+      <div class="actions">
+        <button type="button" id="companyCreateBatchButton">Create Production Batch</button>
+      </div>
+
+      <div id="companyBatchResult" class="notice hidden" role="status"></div>
+    </div>
+
+    <div id="companyLoginMessage" class="notice hidden" role="status"></div>
+  </div>
+</section>
+
+<!-- ADMINISTRATOR LOGIN -->
+<section id="admin" class="panel">
+  <div class="card" style="max-width:650px;margin:auto">
+    <h2>Administrator Login</h2>
+    <p class="muted">Sign in to manage product verification and production batch approvals.</p>
+
+    <label>Administrator key</label>
+    <input
+      id="adminKey"
+      type="password"
+      placeholder="Enter your administrator key"
+      autocomplete="current-password"
+    >
+
+    <div class="actions">
+      <button type="button" id="adminLogin">Sign In</button>
+    </div>
+
+    <div id="adminLoginMessage" class="notice hidden" role="status"></div>
+
+    <div id="adminWorkspace" class="hidden">
+      <hr>
+      <h2>Administrator Dashboard</h2>
+      <p>You are signed in.</p>
+
+      <div class="actions">
+        <button type="button" id="loadPendingBatches">Load Pending Batches</button>
+        <button type="button" class="secondary" id="adminLogout">Log Out</button>
+      </div>
+
+      
+      <h3 style="margin-top:24px">Pending Company Applications</h3>
+
+      <div class="actions">
+        <button type="button" id="loadPendingCompanies">
+          Load Pending Companies
+        </button>
+      </div>
+
+      <div id="adminCompanyMessage" class="muted"></div>
+      <div id="adminCompanyRows"></div>
+
+      <hr style="margin-top:24px">
+
+      <h3>Pending Production Batches</h3>
+      <div id="adminBatchMessage" class="muted"></div>
+      <div id="adminBatchRows"></div>
+
+    </div>
+  </div>
+</section>
+
+<section id="settings" class="panel">
+<div class="card" style="max-width:650px"><h2>Alert settings</h2><label>Flag after this many scans</label><input type="number" min="1" max="1000" id="threshold" value="5"><label>Company alert email (demo only)</label><input id="alertEmail" type="email" placeholder="security@company.com"><label>Company WhatsApp number (demo only)</label><input id="alertPhone" placeholder="+234..."><div class="actions"><button id="saveSettings">Save settings</button></div><div class="notice">Duplicate scan rule: same code in locations at least 100 km apart within 5 minutes triggers an alert and authority review. The 5-scan rule also creates a review alert. Browser-only demo; real-time cross-device detection and notifications require a shared backend.</div><h2 style="margin-top:24px">Demo alerts</h2><div id="alerts" class="muted">No alerts yet.</div></div>
+</section>
+<p class="small" style="text-align:center;margin:24px 0">Truth Checkers v10 prototype · Sample data only · Not for real product safety decisions</p>
+</main>
+<script type="module" src="/src/main.js"></script></body></html>

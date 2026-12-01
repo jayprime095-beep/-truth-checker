@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Truth Checkers v8 — Demo</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#142238;--muted:#66758a;--line:#e4eaf2;--blue:#2457e6;--green:#087f5b;--red:#c4313d;--amber:#a56500}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+header{background:#101e35;color:white;padding:22px max(20px,calc((100% - 1050px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:20px;font-weight:800;letter-spacing:.2px}.brand span{color:#82a7ff}.demo{font-size:12px;background:#263a5b;padding:6px 10px;border-radius:30px}
+main{max-width:1050px;margin:28px auto;padding:0 18px}.intro{margin-bottom:22px}.intro h1{margin:0 0 5px;font-size:27px}.intro p{margin:0;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{border:1px solid var(--line);background:white;padding:10px 15px;border-radius:10px;cursor:pointer;font-weight:650;color:var(--muted)}.tab.active{background:var(--blue);border-color:var(--blue);color:white}
+.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 20px #20385a08}.card h2{font-size:17px;margin:0 0 14px}
+.camera{width:100%;aspect-ratio:16/9;background:#101e35;border-radius:12px;overflow:hidden;display:grid;place-items:center;color:#cbd7eb;position:relative}.camera video{width:100%;height:100%;object-fit:cover}.camera .placeholder{text-align:center;padding:20px}.camera .placeholder b{display:block;color:white;font-size:17px;margin:8px}
+button{border:0;background:var(--blue);color:white;padding:11px 15px;border-radius:10px;font-weight:700;cursor:pointer}button.secondary{background:#edf2ff;color:#2349b9}button.danger{background:#fff0f0;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}input,select,textarea{width:100%;border:1px solid #d9e1ed;border-radius:10px;padding:12px;font:inherit;background:white;color:var(--ink)}.result{margin-top:15px;border:1px solid var(--line);border-radius:12px;padding:15px;display:none}.result.show{display:block}.status{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.5px;border-radius:30px;padding:5px 10px}.LEGIT{background:#e3f7ef;color:var(--green)}.FAKE{background:#ffe8e9;color:var(--red)}.SUSPICIOUS{background:#fff3d9;color:var(--amber)}
+.muted{color:var(--muted);font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.stat{background:#f7f9fd;border-radius:12px;padding:13px}.stat strong{display:block;font-size:24px}.stat span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}
+.notice{background:#fff8e8;border:1px solid #f4dfad;color:#77520c;padding:12px;border-radius:11px;font-size:13px;margin-top:15px}
+.product-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}header{padding:18px}.intro h1{font-size:23px}}
+
+.panel-back{margin:0 0 14px}.step-pill{flex:1;text-align:center;background:#edf1f7;color:#65748a;border-radius:8px;padding:8px 4px;font-size:11px;font-weight:700}
+.step-pill.active{background:#2457e6;color:white}
+.wizard-step h3{margin:4px 0 12px;font-size:18px}
+.wizard-step textarea{resize:vertical}
+@media(max-width:520px){.step-pill{font-size:9px;padding:7px 2px}}
+</style></head>
+<body>
+<header><div class="brand">TRUTH <span>CHECKERS</span> <small style="font-size:11px;color:#b9c9e5">V10</small></div><div style="position:relative"><button id="menuButton" class="secondary" aria-label="Open menu" style="background:#263a5b;color:white;font-size:25px;padding:4px 14px;min-width:44px">⋮</button><div id="menuPanel" class="hidden" style="position:absolute;right:0;top:48px;z-index:5;background:white;color:#142238;border:1px solid #e4eaf2;border-radius:12px;min-width:190px;box-shadow:0 10px 30px #0002;padding:7px"><button class="menuItem" data-open="register" style="display:block;width:100%;text-align:left;background:white;color:#142238;padding:12px;cursor:pointer">Register business</button><button class="menuItem" data-open="history" style="display:block;width:100%;text-align:left;background:white;color:#142238;padding:12px;cursor:pointer">Scan history</button><button class="menuItem" data-open="compare" style="display:block;width:100%;text-align:left;background:white;color:#142238;padding:12px;cursor:pointer">Compare image</button><button class="menuItem" data-open="report" style="display:block;width:100%;text-align:left;background:white;color:#142238;padding:12px;cursor:pointer">Report</button></div></div></header>
+<main>
+<div class="intro"><h1>Scan to verify</h1><p>Point your camera at the product's QR code or barcode. No website links or product searches.</p></div>
+<section id="scan" class="panel active">
+<div class="grid">
+<div class="card"><h2>Product scanner</h2>
+<div class="camera" id="camera"><div class="placeholder" id="placeholder">▦<b>Ready to scan</b><span class="small">The camera starts automatically. Point it at the code printed on the product.</span></div><video id="video" class="hidden" playsinline></video></div>
+
+<div id="scannedCode" class="muted" style="margin-top:12px">Waiting for product scan.</div>
+<div class="actions"><button id="verifyBtn" disabled>Verify product</button><button class="secondary" id="clearBtn">Scan another product</button></div>
+<div class="result" id="result"></div>
+</div>
+<div class="card"><h2>What happens next?</h2>
+<p class="muted">1. Scan the code on the product.<br>2. Tap <b>Verify product</b>.<br>3. Truth Checkers displays the product details and verification result.</p>
+<div class="notice">Demo mode: product records and scan counts are stored in this browser only. This prototype stores data in this browser only. Cross-device alerts require a shared backend.</div>
+</div></div>
+</section>
+<section id="register" class="panel">\n<div class="panel-back"><button type="button" class="secondary backToScanner">← Back to scanner</button></div>
+<div class="card" style="max-width:760px;margin:auto">
+<h2>Register your business</h2>
+<p class="muted">Complete each group in order. You must finish the current group before moving to the next one.</p>
+<div class="wizard-progress" style="display:flex;gap:6px;margin:18px 0">
+ <div class="step-pill active">1. Business</div><div class="step-pill">2. Owner</div><div class="step-pill">3. Products</div><div class="step-pill">4. Documents</div><div class="step-pill">5. Security</div>
+</div>
+<form id="businessWizard">
+<div class="wizard-step">
+<h3>1. Business information</h3>
+<label>Business name *</label><input name="businessName" required placeholder="Registered business name">
+<label>Business type *</label><select name="businessType" required><option value="">Select business type</option><option>Manufacturer</option><option>Distributor</option><option>Importer</option></select>
+<label>CAC registration number *</label><input name="cacNumber" required placeholder="CAC registration number">
+<label>CAC registration certificate *</label><input name="cacCertificate" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
+<label>Business address *</label><textarea name="businessAddress" required rows="2" placeholder="Full business address"></textarea>
+<div class="product-row"><div><label>Country *</label><select name="country" id="businessCountry" required><option value="">Select an African country</option><option>Algeria</option><option>Angola</option><option>Benin</option><option>Botswana</option><option>Burkina Faso</option><option>Burundi</option><option>Cabo Verde</option><option>Cameroon</option><option>Central African Republic</option><option>Chad</option><option>Comoros</option><option>Democratic Republic of the Congo</option><option>Republic of the Congo</option><option>Côte d’Ivoire</option><option>Djibouti</option><option>Egypt</option><option>Equatorial Guinea</option><option>Eritrea</option><option>Eswatini</option><option>Ethiopia</option><option>Gabon</option><option>The Gambia</option><option>Ghana</option><option>Guinea</option><option>Guinea-Bissau</option><option>Kenya</option><option>Lesotho</option><option>Liberia</option><option>Libya</option><option>Madagascar</option><option>Malawi</option><option>Mali</option><option>Mauritania</option><option>Mauritius</option><option>Morocco</option><option>Mozambique</option><option>Namibia</option><option>Niger</option><option>Nigeria</option><option>Rwanda</option><option>São Tomé and Príncipe</option><option>Senegal</option><option>Seychelles</option><option>Sierra Leone</option><option>Somalia</option><option>South Africa</option><option>South Sudan</option><option>Sudan</option><option>Tanzania</option><option>Togo</option><option>Tunisia</option><option>Uganda</option><option>Zambia</option><option>Zimbabwe</option></select></div><div><label>State / Region *</label><select name="state" id="businessState" required><option value="">Select country first</option></select></div></div>
+<label>Business phone number *</label><input name="businessPhone" type="tel" required placeholder="+234...">
+<label>Business email address *</label><input name="businessEmail" type="email" required placeholder="name@company.com">
+</div>
+<div class="wizard-step hidden">
+<h3>2. Owner information</h3>
+<label>Owner's full name *</label><input name="ownerName" required>
+<label>Phone number *</label><input name="ownerPhone" type="tel" required placeholder="+234...">
+<label>Email address *</label><input name="ownerEmail" type="email" required>
+<label>Means of identification *</label><select name="idType" required><option value="">Select identification</option><option>NIN</option><option>Driver's licence</option><option>International passport</option></select>
+<label>Identification document *</label><input name="idDocument" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
+</div>
+<div class="wizard-step hidden">
+<h3>3. Product information</h3>
+<label>Product name *</label><input name="productName" required>
+<label>Product category *</label><select name="productCategory" id="productCategory" required><option value="">Select product category</option>
+<option>Food and Beverages</option><option>Drugs and Medicines</option><option>Cosmetics and Skincare</option><option>Hair and Beauty Products</option><option>Personal Care Products</option><option>Medical Devices and Equipment</option><option>Herbal Medicines</option><option>Vitamins and Supplements</option><option>Electronics and Gadgets</option><option>Mobile Phones and Accessories</option><option>Computers and Computer Accessories</option><option>Home Appliances</option><option>Clothing and Fashion</option><option>Shoes and Footwear</option><option>Bags and Luggage</option><option>Watches and Jewellery</option><option>Automobile Parts and Accessories</option><option>Building and Construction Materials</option><option>Electrical Equipment</option><option>Furniture and Home Decor</option><option>Household Cleaning Products</option><option>Chemicals and Industrial Products</option><option>Agricultural Products</option><option>Pesticides and Agrochemicals</option><option>Baby Products</option><option>Toys and Games</option><option>Sports and Fitness Equipment</option><option>Stationery and Office Supplies</option><option>Books and Educational Materials</option><option>Perfumes and Fragrances</option><option>Paints and Coatings</option><option>Lubricants and Engine Oils</option><option>Kitchenware and Cooking Equipment</option><option>Pet Products and Veterinary Supplies</option><option>Security and Safety Equipment</option><option>Solar Products and Renewable Energy Equipment</option><option>Industrial Machinery and Tools</option><option>Packaging Materials</option><option>Automotive Fluids</option><option>Other Products</option></select>
+<label>Product subcategory *</label><input name="productSubcategory" required placeholder="Enter the exact product type">
+<label>Product description *</label><textarea name="productDescription" required rows="3"></textarea>
+<label>Product images *</label><input name="productImages" type="file" accept="image/*" multiple required>
+<label>Brand name *</label><input name="brandName" required>
+<label>Product manufacturing location *</label><input name="manufacturingLocation" required placeholder="City, state, country">
+<div id="nafdacFields" class="notice hidden"><b>NAFDAC information</b><p class="small">This category is marked as requiring NAFDAC registration in this demo.</p><label>NAFDAC registration number *</label><input name="nafdacNumber" id="nafdacNumber" placeholder="Enter NAFDAC number"></div>
+</div>
+<div class="wizard-step hidden">
+<h3>4. Verification documents</h3>
+<p class="muted">Upload clear copies. NAFDAC and other regulatory documents are required only where applicable.</p>
+<label>CAC certificate (required) *</label><input name="cacDoc" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
+<label>Trademark certificate (if available)</label><input name="trademarkDoc" type="file" accept=".pdf,.jpg,.jpeg,.png">
+<div id="nafdacDocumentFields" class="hidden">
+<label>NAFDAC registration number *</label><input name="nafdacDocNumber" id="nafdacDocNumber" placeholder="NAFDAC number">
+<label>NAFDAC certificate / product authorization document *</label><input name="authorizationDoc" id="authorizationDoc" type="file" accept=".pdf,.jpg,.jpeg,.png">
+</div>
+<label>Other product authorization documents (if available)</label><input name="otherAuthorization" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple>
+</div>
+<div class="wizard-step hidden">
+<h3>5. Account security</h3>
+<label>Password *</label><input name="password" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters">
+<label>Confirm password *</label><input name="confirmPassword" type="password" minlength="8" required autocomplete="new-password">
+<label>Verification method *</label><select name="otpMethod" required><option value="">Choose verification method</option><option>Email OTP</option><option>Phone OTP</option></select>
+<div class="notice">Demo only: OTP delivery and password-based account creation are not connected yet. Do not use a real password or sensitive identity documents in this prototype.</div>
+</div>
+<div class="actions" style="justify-content:space-between;margin-top:20px">
+<button type="button" class="secondary" id="wizardBack" disabled>Back</button>
+<span id="wizardStepLabel" class="muted">Step 1 of 5</span>
+<button type="button" id="wizardNext">Next</button>
+<button type="submit" id="wizardSubmit" class="hidden">Submit registration</button>
+</div>
+<p id="businessMessage" class="muted" role="status"></p>
+</form>
+</div></section>
+<section id="compare" class="panel">
+<div class="panel-back"><button type="button" class="secondary backToScanner">← Back to scanner</button></div>
+<div class="card"><h2>Compare product images</h2><p class="muted">Choose an approved registered business first. Its approved product images are the trusted reference — users cannot upload or replace the original image.</p>
+<div class="product-row"><div><label for="compareCountry">Country (Africa only)</label><select id="compareCountry" required><option value="">Select African country</option><option>Algeria</option><option>Angola</option><option>Benin</option><option>Botswana</option><option>Burkina Faso</option><option>Burundi</option><option>Cabo Verde</option><option>Cameroon</option><option>Central African Republic</option><option>Chad</option><option>Comoros</option><option>Democratic Republic of the Congo</option><option>Republic of the Congo</option><option>Côte d’Ivoire</option><option>Djibouti</option><option>Egypt</option><option>Equatorial Guinea</option><option>Eritrea</option><option>Eswatini</option><option>Ethiopia</option><option>Gabon</option><option>The Gambia</option><option>Ghana</option><option>Guinea</option><option>Guinea-Bissau</option><option>Kenya</option><option>Lesotho</option><option>Liberia</option><option>Libya</option><option>Madagascar</option><option>Malawi</option><option>Mali</option><option>Mauritania</option><option>Mauritius</option><option>Morocco</option><option>Mozambique</option><option>Namibia</option><option>Niger</option><option>Nigeria</option><option>Rwanda</option><option>São Tomé and Príncipe</option><option>Senegal</option><option>Seychelles</option><option>Sierra Leone</option><option>Somalia</option><option>South Africa</option><option>South Sudan</option><option>Sudan</option><option>Tanzania</option><option>Togo</option><option>Tunisia</option><option>Uganda</option><option>Zambia</option><option>Zimbabwe</option></select></div><div><label for="compareState">State / Region</label><select id="compareState" disabled required><option value="">Select country first</option></select></div></div><p class="small muted">Choose a country and state from the lists. You do not need to type them.</p>
+<label for="compareBusiness">1. Search for an approved business</label><input id="compareBusiness" list="approvedBusinessOptions" placeholder="Start typing a business name (e.g. Pepsi)"><datalist id="approvedBusinessOptions"></datalist><p id="businessSearchHint" class="small muted">A sample approved business is preloaded so you can test the flow: Coca-Cola Nigeria Limited.</p>
+<div id="productPickerWrap" class="hidden"><label for="compareProduct">2. Select the particular product</label><select id="compareProduct"><option value="">Choose a product</option></select><div id="trustedProductInfo" class="muted small"></div></div>
+<div id="comparisonWorkspace" class="hidden"><p><b>3. Choose what you want to compare</b></p><p class="muted small">Select one or more features. You do not have to compare every feature.</p><div class="product-row" id="compareChecks"></div>
+<label for="userImages">4. Upload one or multiple photos of the product you want to check</label><input id="userImages" type="file" accept="image/*" multiple><div id="userPreviews" class="product-row" style="margin-top:12px"></div>
+<div class="notice"><b>Free AI image matching — no API key required.</b><br>The demo runs an open-source CLIP image model in your browser using Transformers.js. The model downloads the first time you use it; an internet connection is required. No Gemini key or paid API account is needed.</div>
+<div class="actions"><button id="runCompare">Run AI image comparison</button></div><div id="compareResult" class="result"></div></div>
+<div class="notice">The reference image comes from the selected business's approved product record. This prototype supports manual visual review only; it does not yet use AI to decide authenticity. A production system should allow only approved businesses/admins to publish and update trusted reference images.</div></div>
+</section>
+<section id="report" class="panel">
+<div class="panel-back"><button type="button" class="secondary backToScanner">← Back to scanner</button></div>
+<div class="card" style="max-width:760px;margin:auto"><h2>Report a suspicious or fake product</h2><p class="muted">Tell us which company and product the report concerns. Product, area and image are optional.</p>
+<label>Company name *</label><input id="reportCompany" required placeholder="Enter the company / manufacturer name"><label>Product (optional)</label><input id="reportName" placeholder="Enter product name if known"><label>Details *</label><textarea id="reportDetails" rows="4" placeholder="Describe what happened, what looks suspicious, and any useful information"></textarea><div class="product-row"><div><label>Country *</label><select id="reportCountry" required><option value="">Select an African country</option></select></div><div><label>State / Region *</label><select id="reportState" required disabled><option value="">Select country first</option></select></div></div><label>Area (optional)</label><input id="reportArea" placeholder="e.g. Ikeja, Wuse, Bodija"><label>Image (optional)</label><input id="reportPhoto" type="file" accept="image/*"><p class="small muted">Your report will be sent for review. An image is optional, but can help reviewers understand the report.</p><div class="actions"><button id="submitReport">Submit report</button></div><div id="reportMessage" class="muted" role="status"></div></div>
+</section>
+<section id="history" class="panel">\n<div class="panel-back"><button type="button" class="secondary backToScanner">← Back to scanner</button></div>
+<div class="card"><h2>Scan history</h2><div class="stats"><div class="stat"><strong id="dashScans">0</strong><span>Total scans</span></div><div class="stat"><strong id="dashFlags">0</strong><span>Flagged codes</span></div><div class="stat"><strong id="dashProducts">3</strong><span>Product records</span></div></div>
+<div style="overflow:auto"><table><thead><tr><th>Time</th><th>Code</th><th>Product</th><th>Scan #</th><th>Result</th></tr></thead><tbody id="historyRows"><tr><td colspan="5" class="muted">No scans yet.</td></tr></tbody></table></div>
+<div class="actions"><button class="secondary" type="button" onclick="openPanel('products')">Admin: product approval & records</button></div><h2 style="margin-top:22px">Business registration approvals</h2><div id="businessRows" class="muted">No business registrations yet.</div><h2 style="margin-top:22px">Counterfeit reports</h2><div id="reportRows" class="muted">No reports yet.</div><h2 style="margin-top:22px">Counterfeit activity hotspots</h2><p class="muted">Areas with 3 or more reports are escalated to higher-authority review in this demo.</p><div id="hotspotRows" class="muted">No hotspots yet.</div><div class="actions"><button class="danger" id="resetData">Reset demo activity</button></div></div>
+</section>
+<section id="products" class="panel">
+<div class="grid"><div class="card"><h2>Add or edit a product</h2><label>Product code</label><input id="pCode" placeholder="Unique QR/barcode value"><label>Product name</label><input id="pName" placeholder="Product name"><label>Brand</label><input id="pBrand" placeholder="Brand name"><label>Expiry date</label><input id="pExpiry" type="date"><label>Batch number</label><input id="pBatch" placeholder="Batch / lot number"><label>Manufacturer name</label><input id="pManufacturer" placeholder="Manufacturer"><label>Product registration number</label><input id="pRegNumber" placeholder="Registration number"><label>Production location</label><input id="pProduction" placeholder="City, state, country"><label>Product image URL</label><input id="pImage" type="url" placeholder="https://..."><label>Safety tip</label><textarea id="pSafety" rows="2" placeholder="Storage, usage or safety advice"></textarea><label>Record type</label><select id="pType"><option value="LEGIT">Known legitimate</option><option value="FAKE">Known fake / invalid</option></select><label>Registered business</label><select id="pBusiness"><option value="">Select an approved business</option></select><label>Product approval status</label><select id="pApproval"><option value="APPROVED">Approved by admin</option><option value="PENDING">Pending admin approval</option><option value="REJECTED">Rejected</option></select><div class="actions"><button id="saveProduct">Save product</button><button class="secondary" id="clearProduct">Clear form</button></div><p class="small">Demo administrator area: manage the product records used by the scanner.</p></div>
+<div class="card"><h2>Saved product records</h2><div style="overflow:auto"><table><thead><tr><th>Code</th><th>Product</th><th>Type</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div></div></div>
+</section>
+<section id="settings" class="panel">
+<div class="card" style="max-width:650px"><h2>Alert settings</h2><label>Flag after this many scans</label><input type="number" min="1" max="1000" id="threshold" value="5"><label>Company alert email (demo only)</label><input id="alertEmail" type="email" placeholder="security@company.com"><label>Company WhatsApp number (demo only)</label><input id="alertPhone" placeholder="+234..."><div class="actions"><button id="saveSettings">Save settings</button></div><div class="notice">Duplicate scan rule: same code in locations at least 100 km apart within 5 minutes triggers an alert and authority review. The 5-scan rule also creates a review alert. Browser-only demo; real-time cross-device detection and notifications require a shared backend.</div><h2 style="margin-top:24px">Demo alerts</h2><div id="alerts" class="muted">No alerts yet.</div></div>
+</section>
+<p class="small" style="text-align:center;margin:24px 0">Truth Checkers v10 prototype · Sample data only · Not for real product safety decisions</p>
+</main>
+<script>
+const KEY='truthcheckers_demo_v6';
+const seed={products:[
+{code:'TC-COCA-001',name:'Coca-Cola 50cl',brand:'Coca-Cola',type:'LEGIT',approval:'APPROVED',expiry:'2027-12-31',batch:'CC-2026-01',manufacturer:'Coca-Cola Nigeria',regNumber:'DEMO-REG-001',production:'Lagos, Nigeria',image:'https://images.cdn.europe-west1.gcp.commercetools.com/1df039f1-4705-4f79-aa90-cf907a6ec063/82-214468-0104284274-gqtv-2s-.jpg',business:'Coca-Cola Nigeria Limited',safety:'Store in a cool, dry place.'},
+{code:'TC-RICE-002',name:'Golden Penny Rice 5kg',brand:'Golden Penny',type:'LEGIT',approval:'APPROVED',expiry:'2027-08-31',batch:'GP-2026-04',manufacturer:'Flour Mills of Nigeria',regNumber:'DEMO-REG-002',production:'Kano, Nigeria',image:'',safety:'Keep sealed and store in a cool, dry place.'},
+{code:'TC-FAKE-999',name:'Sample counterfeit item',brand:'Unknown',type:'FAKE',approval:'APPROVED'}],counts:{},history:[],alerts:[],reports:[],settings:{threshold:5,email:'',phone:'',duplicateMinutes:5,duplicateDistanceKm:100},businesses:[]};
+let data;try{data=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(seed));data.businesses=data.businesses||[];data.reports=data.reports||[];data.alerts=data.alerts||[];data.authorityReview=data.authorityReview||[]}catch(e){data=JSON.parse(JSON.stringify(seed))}
+// Ready-to-test sample business and approved product for the image comparison demo.
+if(!data.businesses.some(b=>(b.businessName||'').toLowerCase()==='coca-cola nigeria limited')) data.businesses.push({businessName:'Coca-Cola Nigeria Limited',businessApproval:'APPROVED',sampleRecord:true});
+const coke=data.products.find(p=>p.code==='TC-COCA-001');
+if(coke){coke.name='Coca-Cola Original Taste 50cl PET';coke.brand='Coca-Cola';coke.business='Coca-Cola Nigeria Limited';coke.approval='APPROVED';coke.type='LEGIT';coke.image='https://images.cdn.europe-west1.gcp.commercetools.com/1df039f1-4705-4f79-aa90-cf907a6ec063/82-214468-0104284274-gqtv-2s-.jpg';}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const total=data.history.length, flagged=Object.values(data.counts).filter(n=>n>Number(data.settings.threshold)).length;
+ ['totalScans','dashScans'].forEach(id=>document.getElementById(id).textContent=total);
+ ['flaggedCount','dashFlags'].forEach(id=>document.getElementById(id).textContent=flagged);
+ ['productCount','dashProducts'].forEach(id=>document.getElementById(id).textContent=data.products.length);
+ document.getElementById('historyRows').innerHTML=data.history.length?data.history.slice().reverse().map(h=>`<tr><td>${esc(h.time)}</td><td>${esc(h.code)}</td><td>${esc(h.name)}</td><td>${h.count}</td><td><span class="status ${h.status}">${h.status}</span></td></tr>`).join(''):'<tr><td colspan="5" class="muted">No scans yet.</td></tr>';
+ document.getElementById('productRows').innerHTML=data.products.map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td><span class="status ${p.type}">${p.type}</span></td><td><button class="secondary" onclick="editProduct('${encodeURIComponent(p.code)}')">Edit</button> ${p.approval==='PENDING'?`<button onclick="approveProduct('${encodeURIComponent(p.code)}')">Approve</button>`:''}</td></tr>`).join('');
+ document.getElementById('alerts').innerHTML=data.alerts.length?data.alerts.slice().reverse().map(a=>`<p><b>${esc(a.time)}</b> — ${esc(a.code)} reached ${a.count} scans. Alert destination: ${esc(a.destination||'Not configured')}.</p>`).join(''):'No alerts yet.';
+ document.getElementById('businessRows').innerHTML=data.businesses.length?data.businesses.map((b,i)=>`<p><b>${esc(b.businessName||'Business')}</b> — ${esc(b.cacNumber||'No CAC number')} · <span class="status ${b.businessApproval==='APPROVED'?'LEGIT':'SUSPICIOUS'}">${esc(b.businessApproval||'PENDING ADMIN APPROVAL')}</span> ${b.businessApproval==='APPROVED'?'':'<button class="secondary" onclick="approveBusiness('+i+')">Approve business</button>'}</p>`).join(''):'No business registrations yet.';document.getElementById('pBusiness').innerHTML='<option value="">Select an approved business</option>'+data.businesses.filter(b=>b.businessApproval==='APPROVED').map(b=>`<option value="${esc(b.businessName)}">${esc(b.businessName)}</option>`).join('');
+ document.getElementById('reportRows').innerHTML=data.reports.length?data.reports.slice().reverse().map(r=>`<p><b>${esc(r.time)}</b> — ${esc(r.company||'Company not supplied')} / ${esc(r.name||'Product not specified')}: ${esc(r.details||r.reason||'No details')} · ${esc(r.location||[r.country,r.state,r.area].filter(Boolean).join(', ')||'Location not supplied')} ${r.imageName?' · Image: '+esc(r.imageName):''} <span class="status SUSPICIOUS">${esc(r.status||'PENDING REVIEW')}</span></p>`).join(''):'No reports yet.';
+ const groups={};data.reports.forEach(r=>{const k=r.location||[r.country,r.state,r.area].filter(Boolean).join(', ')||'Unknown';groups[k]=(groups[k]||0)+1});document.getElementById('hotspotRows').innerHTML=Object.entries(groups).length?Object.entries(groups).map(([loc,n])=>`<p><b>${esc(loc)}</b> — ${n} report(s) ${n>=3?'<span class="status FAKE">ESCALATED: AUTHORITY REVIEW</span>':'<span class="status SUSPICIOUS">Monitoring</span>'}</p>`).join(''):'No hotspots yet.';
+ document.getElementById('threshold').value=data.settings.threshold;document.getElementById('alertEmail').value=data.settings.email;document.getElementById('alertPhone').value=data.settings.phone;
+}
+let pendingCode='';
+function distanceKm(a,b){const R=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function getLocation(){return new Promise(resolve=>{if(!navigator.geolocation)return resolve(null);navigator.geolocation.getCurrentPosition(pos=>resolve({lat:pos.coords.latitude,lon:pos.coords.longitude}),()=>resolve(null),{enableHighAccuracy:true,timeout:5000,maximumAge:60000})})}
+async function verify(raw){
+ const code=raw.trim();if(!code){alert('Enter or scan a product code first.');return}
+ const location=await getLocation();const p=data.products.find(x=>x.code.toLowerCase()===code.toLowerCase());
+ data.counts[code]=(data.counts[code]||0)+1;const count=data.counts[code],now=Date.now();
+ const recentSame=data.history.filter(h=>h.code.toLowerCase()===code.toLowerCase()&&h.timestamp&&now-h.timestamp<=5*60*1000&&h.location&&location);
+ const distant=recentSame.find(h=>distanceKm(h.location,location)>=100);
+ let status=!p?'SUSPICIOUS':p.approval!=='APPROVED'?'SUSPICIOUS':p.type==='FAKE'?'FAKE':distant?'SUSPICIOUS':'LEGIT';const name=p?p.name:'Unknown product';
+ const record={time:new Date(now).toLocaleString(),timestamp:now,code,name,count,status,location};data.history.push(record);
+ if(distant){const a={...record,reason:'Same code scanned at locations at least 100 km apart within 5 minutes',previousLocation:distant.location,destination:[data.settings.email,data.settings.phone].filter(Boolean).join(' / ')||'Company review queue'};data.alerts.push(a);data.authorityReview=data.authorityReview||[];data.authorityReview.push({...a,status:'REVIEW'});}
+ if(count>=5&&!distant)data.alerts.push({...record,reason:'Repeated scans reached the 5-scan review threshold',destination:[data.settings.email,data.settings.phone].filter(Boolean).join(' / ')||'Company review queue'});
+ persist();const box=document.getElementById('result');box.className='result show';
+ box.innerHTML=`<div style="font-size:25px;font-weight:900;padding:15px;border-radius:12px;background:${status==='LEGIT'?'#e3f7ef':'#ffe8e9'};color:${status==='LEGIT'?'#087f5b':'#c4313d'}">${status==='LEGIT'?'✓ PRODUCT APPROVED':'⚠ PRODUCT FLAGGED'}</div><h3 style="margin:12px 0 4px">${esc(name)}</h3>${p&&p.image?`<img src="${esc(p.image)}" alt="Product image" style="width:130px;height:130px;object-fit:contain;border:1px solid var(--line);border-radius:10px">`:''}<p><b>Product code:</b> ${esc(code)}<br><b>Expiry date:</b> ${esc(p&&p.expiry||'Not provided')}<br><b>Batch number:</b> ${esc(p&&p.batch||'Not provided')}<br><b>Manufacturer:</b> ${esc(p&&p.manufacturer||'Not provided')}<br><b>Product registration number:</b> ${esc(p&&p.regNumber||'Not provided')}<br><b>Production location:</b> ${esc(p&&p.production||'Not provided')}<br><b>Safety tip:</b> ${esc(p&&p.safety||'Follow the instructions on the product label.')}<br><b>Recorded scans:</b> ${count}<br><b>Location check:</b> ${location?'Location captured':'Location unavailable'}</p><p class="muted">${distant?'URGENT: Same code scanned at a distant location within 5 minutes. Company alert created; authority escalation status: REVIEW.':status==='LEGIT'?'This code matches an admin-approved product record. A code match alone cannot prove the physical item is genuine.':status==='FAKE'?'This code is listed as a known fake.':'Unknown, unapproved or flagged product. Do not rely on this item until investigated.'}</p>${distant?'<b style="color:#a56500">Duplicate-location alert recorded. Escalation status: REVIEW.</b>':''}<div class="actions"><button class="secondary" id="reportProductBtn">Report this product</button></div>`;
+ document.getElementById('reportProductBtn').onclick=()=>{document.getElementById('reportCode').value=code;document.getElementById('reportName').value=name;document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById('report').classList.add('active')};
+ pendingCode='';document.getElementById('verifyBtn').disabled=true;
+}
+
+document.getElementById('verifyBtn').onclick=()=>{if(pendingCode)verify(pendingCode)};
+document.getElementById('clearBtn').onclick=()=>{pendingCode='';document.getElementById('scannedCode').textContent='Waiting for product scan.';document.getElementById('verifyBtn').disabled=true;document.getElementById('result').className='result';};
+document.getElementById('saveProduct').onclick=()=>{let code=document.getElementById('pCode').value.trim(),name=document.getElementById('pName').value.trim(),brand=document.getElementById('pBrand').value.trim(),type=document.getElementById('pType').value;if(!code||!name){alert('Product code and name are required.');return}let old=data.products.findIndex(p=>p.code===code);const business=document.getElementById('pBusiness').value;if(!business){alert('Only an admin-approved registered business can submit a product for approval. Approve a business first in Scan history.');return}let obj={code,name,brand,business,type,expiry:document.getElementById('pExpiry').value,batch:document.getElementById('pBatch').value,manufacturer:document.getElementById('pManufacturer').value,regNumber:document.getElementById('pRegNumber').value,production:document.getElementById('pProduction').value,image:document.getElementById('pImage').value,safety:document.getElementById('pSafety').value,approval:document.getElementById('pApproval').value==='APPROVED'?'PENDING':document.getElementById('pApproval').value};if(old>=0)data.products[old]=obj;else data.products.push(obj);persist();alert('Product saved in this browser demo.');};
+document.getElementById('clearProduct').onclick=()=>['pCode','pName','pBrand','pExpiry','pBatch','pManufacturer','pRegNumber','pProduction','pImage','pSafety'].forEach(id=>document.getElementById(id).value='');
+window.approveProduct=code=>{const p=data.products.find(x=>x.code===decodeURIComponent(code));if(!p)return;p.approval='APPROVED';persist();alert('Product approved and added to the verification system.');};
+window.approveBusiness=i=>{if(!data.businesses[i])return;data.businesses[i].businessApproval='APPROVED';persist();alert('Business approved. It can now submit products for admin product approval.');};
+window.openPanel=id=>{document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');render();window.scrollTo({top:0,behavior:'smooth'})};
+window.editProduct=code=>{let p=data.products.find(x=>x.code===decodeURIComponent(code));if(!p)return;document.getElementById('pCode').value=p.code;document.getElementById('pName').value=p.name;document.getElementById('pBrand').value=p.brand;document.getElementById('pType').value=p.type;['expiry','batch','manufacturer','regNumber','production','image','safety'].forEach(k=>{const el=document.getElementById(({expiry:'pExpiry',batch:'pBatch',manufacturer:'pManufacturer',regNumber:'pRegNumber',production:'pProduction',image:'pImage',safety:'pSafety'})[k]);el.value=p[k]||''});document.getElementById('pApproval').value=p.approval||'APPROVED';document.getElementById('pBusiness').value=p.business||'';document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById('products').classList.add('active')};
+document.getElementById('saveSettings').onclick=()=>{data.settings={threshold:Math.max(1,Number(document.getElementById('threshold').value)||5),email:document.getElementById('alertEmail').value.trim(),phone:document.getElementById('alertPhone').value.trim()};persist();alert('Demo settings saved.')};
+document.getElementById('resetData').onclick=()=>{if(confirm('Clear all scan history and scan counts? Product records and settings will remain.')){data.counts={};data.history=[];data.alerts=[];data.reports=[];data.authorityReview=[];persist();document.getElementById('result').className='result'}};
+let stream=null,raf=null;
+async function startCamera(){if(!('BarcodeDetector'in window)){document.getElementById('placeholder').innerHTML='▦<b>Camera scanning unavailable</b><span class="small">Please open this demo in a supported browser such as Chrome over HTTPS.</span>';return}try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});let v=document.getElementById('video');v.srcObject=stream;v.classList.remove('hidden');document.getElementById('placeholder').classList.add('hidden');await v.play();let detector=new BarcodeDetector({formats:['qr_code','ean_13','ean_8','upc_a','upc_e','code_128','code_39']});const scan=async()=>{if(!stream)return;try{let codes=await detector.detect(v);if(codes.length){stopCamera();pendingCode=codes[0].rawValue;document.getElementById('scannedCode').textContent='Scanned code: '+pendingCode+' — tap Verify product.';document.getElementById('verifyBtn').disabled=false;return}}catch(e){}raf=requestAnimationFrame(scan)};scan()}catch(e){document.getElementById('placeholder').innerHTML='▦<b>Camera permission needed</b><span class="small">Allow camera access in your browser settings and reload this page. Camera access requires HTTPS.</span>'}};
+function stopCamera(){if(raf)cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;let v=document.getElementById('video');v.srcObject=null;v.classList.add('hidden');document.getElementById('placeholder').classList.remove('hidden')}
+
+// User-submitted reports: company, details, country and state are required; product, area and image are optional.
+document.getElementById('submitReport').onclick=()=>{const company=document.getElementById('reportCompany').value.trim(),name=document.getElementById('reportName').value.trim(),details=document.getElementById('reportDetails').value.trim(),country=document.getElementById('reportCountry').value,state=document.getElementById('reportState').value.trim(),area=document.getElementById('reportArea').value.trim(),photo=document.getElementById('reportPhoto').files[0];if(!company||!details||!country||!state){alert('Please complete company name, details, country and state.');return}const location=[country,state,area].filter(Boolean).join(', ');data.reports.push({time:new Date().toLocaleString(),company,name,details,country,state,area,imageName:photo?photo.name:'',location,status:'PENDING REVIEW'});const count=data.reports.filter(r=>(r.location||[r.country,r.state,r.area].filter(Boolean).join(', '))===location).length;if(count>=3){data.authorityReview.push({location,count,status:'REVIEW',time:new Date().toLocaleString()})}persist();document.getElementById('reportMessage').textContent='Report submitted for admin review.'+(count>=3?' This location has reached the current demo hotspot review threshold.':'');['reportCompany','reportName','reportDetails','reportArea'].forEach(id=>document.getElementById(id).value='');document.getElementById('reportCountry').value='';document.getElementById('reportState').innerHTML='<option value="">Select country first</option>';document.getElementById('reportState').disabled=true;document.getElementById('reportPhoto').value='';};
+// Business-led product comparison: trusted originals are sourced only from approved business product records.
+const compareFeatures=['Logo','Packaging match','Product design match','Spelling match','Label match','Layout match'];
+document.getElementById('compareChecks').innerHTML=compareFeatures.map(x=>`<label style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" class="compareCheck" value="${x}" style="width:auto"> ${x}</label>`).join('');
+const businessInput=document.getElementById('compareBusiness'), businessOptions=document.getElementById('approvedBusinessOptions'), productSelect=document.getElementById('compareProduct');
+function approvedBusinesses(){return data.businesses.filter(b=>b.businessApproval==='APPROVED')}
+function refreshCompareBusinesses(){businessOptions.innerHTML=approvedBusinesses().map(b=>`<option value="${esc(b.businessName)}"></option>`).join('')}
+function findCompareBusiness(){return approvedBusinesses().find(b=>(b.businessName||'').toLowerCase()===businessInput.value.trim().toLowerCase())}
+function productsForBusiness(b){return data.products.filter(p=>p.approval==='APPROVED' && ((p.business||'').toLowerCase()===(b.businessName||'').toLowerCase() || (p.brand||'').toLowerCase()===(b.businessName||'').toLowerCase()))}
+businessInput.addEventListener('input',()=>{const b=findCompareBusiness();document.getElementById('productPickerWrap').classList.toggle('hidden',!b);document.getElementById('comparisonWorkspace').classList.add('hidden');document.getElementById('trustedProductInfo').textContent='';productSelect.innerHTML='<option value="">Choose a product</option>';if(!b){document.getElementById('businessSearchHint').textContent='Choose an exact business name from the approved list.';return}const products=productsForBusiness(b);document.getElementById('businessSearchHint').textContent=products.length?`${products.length} approved product(s) found under ${b.businessName}.`:`No approved products are currently listed under ${b.businessName}.`;productSelect.innerHTML+='<option value="">Choose a product</option>'+products.map(p=>`<option value="${esc(p.code)}">${esc(p.name)}</option>`).join('')});
+let selectedReference=null;
+productSelect.addEventListener('change',()=>{selectedReference=data.products.find(p=>p.code===productSelect.value)||null;const info=document.getElementById('trustedProductInfo');document.getElementById('comparisonWorkspace').classList.toggle('hidden',!selectedReference);if(!selectedReference){info.textContent='';return}info.innerHTML=`<b>Approved reference product:</b> ${esc(selectedReference.name)} · ${esc(selectedReference.business||selectedReference.brand||'')}<br>${selectedReference.image?`<img src="${esc(selectedReference.image)}" alt="Business-approved reference product" style="width:150px;height:150px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin-top:8px">`:'<span class="small">No approved reference image has been added by this business yet. Comparison cannot proceed until one is provided.</span>'}`;});
+const uploadedImages=document.getElementById('userImages');
+uploadedImages.addEventListener('change',()=>{const wrap=document.getElementById('userPreviews');wrap.innerHTML='';[...uploadedImages.files].forEach(file=>{if(!file.type.startsWith('image/'))return;const url=URL.createObjectURL(file);const card=document.createElement('div');card.style.cssText='min-width:120px;max-width:160px';const img=document.createElement('img');img.src=url;img.alt=file.name;img.style.cssText='width:100%;height:130px;object-fit:contain;border:1px solid var(--line);border-radius:10px';const cap=document.createElement('p');cap.className='small muted';cap.textContent=file.name;card.append(img,cap);wrap.append(card)})});
+async function fileToInlineData(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const result=String(reader.result);resolve({mimeType:file.type||'image/jpeg',data:result.split(',')[1]})};reader.onerror=reject;reader.readAsDataURL(file)})}
+async function urlToInlineData(url){const response=await fetch(url,{mode:'cors'});if(!response.ok)throw new Error('Could not load the approved reference image.');const blob=await response.blob();return fileToInlineData(new File([blob], 'approved-reference', {type:blob.type||'image/jpeg'}))}
+let clipExtractorPromise=null;
+async function getClipExtractor(){
+ if(!clipExtractorPromise){
+  clipExtractorPromise=import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2').then(({pipeline,env})=>{
+   env.allowLocalModels=false;
+   return pipeline('image-feature-extraction','Xenova/clip-vit-base-patch32',{dtype:'q8'});
+  });
+ }
+ return clipExtractorPromise;
+}
+function cosineSimilarity(a,b){let dot=0,na=0,nb=0;for(let i=0;i<Math.min(a.length,b.length);i++){dot+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i]}return dot/(Math.sqrt(na)*Math.sqrt(nb)||1)}
+function inlineImageUrl(x){return `data:${x.mimeType};base64,${x.data}`}
+document.getElementById('runCompare').onclick=async()=>{
+ if(!compareCountry.value||!compareState.value){alert('Please select an African country and state / region.');return}
+ if(!selectedReference||!selectedReference.image){alert('This product does not yet have an approved business reference image.');return}
+ const chosen=[...document.querySelectorAll('.compareCheck:checked')].map(x=>x.value);
+ if(!chosen.length){alert('Select at least one feature to compare.');return}
+ if(!uploadedImages.files.length){alert('Upload at least one product photo to compare.');return}
+ const out=document.getElementById('compareResult'),button=document.getElementById('runCompare');button.disabled=true;button.textContent='Loading free AI model…';out.className='result show';out.textContent='Loading the CLIP image model. First use may take a few minutes because the model must download.';
+ try{
+  const reference=await urlToInlineData(selectedReference.image);
+  const uploaded=await Promise.all([...uploadedImages.files].slice(0,4).map(fileToInlineData));
+  const extractor=await getClipExtractor();
+  button.textContent='AI is comparing images…';
+  const refOut=await extractor(inlineImageUrl(reference),{pooling:'mean',normalize:true});
+  const refVector=refOut.data;
+  const comparisons=[];
+  for(let i=0;i<uploaded.length;i++){
+   const emb=await extractor(inlineImageUrl(uploaded[i]),{pooling:'mean',normalize:true});
+   const similarity=Math.max(0,Math.min(100,Math.round(cosineSimilarity(refVector,emb.data)*100)));
+   comparisons.push({image:i+1,similarity});
+  }
+  const average=Math.round(comparisons.reduce((sum,x)=>sum+x.similarity,0)/comparisons.length);
+  const risk=average>=85?'LOW':average>=70?'MEDIUM':'HIGH';
+  const riskColor=risk==='LOW'?'#087f5b':risk==='HIGH'?'#c4313d':'#a56500';
+  out.innerHTML=`<h3>AI image similarity result</h3><p><b>Average visual similarity:</b> ${average}% &nbsp; <b style="color:${riskColor}">${risk} DIFFERENCE INDICATOR</b></p><p>The free CLIP model compared the overall visual content of each uploaded image against the approved reference. This is a visual similarity estimate, not a counterfeit verdict.</p><h4>Images reviewed</h4>${comparisons.map(x=>`<p>Uploaded image ${x.image}: <b>${x.similarity}% similarity</b></p>`).join('')}<h4>Selected inspection attributes</h4><p>${chosen.map(esc).join(', ')}</p><p><b>Recommendation:</b> ${average<70?'Send this item for urgent human inspection; the images appear visually different.':average<85?'Have a reviewer inspect the packaging and label differences.':'No major overall visual difference was detected, but verify batch, serial and supply chain records.'}</p><hr><p class="small muted">Business: ${esc(selectedReference.business||selectedReference.brand||'')} · Product: ${esc(selectedReference.name)}<br>Location: ${esc(compareState.value)}, ${esc(compareCountry.value)}<br>AI model: CLIP (runs in browser; no API key)</p><b style="color:#a56500">Important: CLIP measures overall image similarity. It does not reliably read spelling or prove that contents are genuine. Similar-looking counterfeits may score highly. Human review is required.</b>`;
+  data.comparisons=data.comparisons||[];data.comparisons.push({time:new Date().toLocaleString(),business:selectedReference.business||selectedReference.brand,product:selectedReference.name,country:compareCountry.value,state:compareState.value,features:chosen,similarity:average,risk,summary:'Browser-based CLIP visual similarity estimate'});persist();
+ }catch(error){clipExtractorPromise=null;out.innerHTML=`<b style="color:#c4313d">AI comparison could not be completed.</b><p>${esc(error.message||'Unexpected error')}</p><p class="small muted">Check your internet connection, browser support and whether the approved reference image allows cross-origin loading. The AI model must download on first use.</p>`}
+ finally{button.disabled=false;button.textContent='Run AI image comparison'}
+}
+refreshCompareBusinesses();
+document.getElementById('menuButton').addEventListener('click',e=>{e.stopPropagation();document.getElementById('menuPanel').classList.toggle('hidden')});
+document.querySelectorAll('.menuItem').forEach(item=>item.addEventListener('click',()=>{document.querySelectorAll('.panel').forEach(panel=>panel.classList.remove('active'));document.getElementById(item.dataset.open).classList.add('active');document.getElementById('menuPanel').classList.add('hidden');render()}));
+document.addEventListener('click',e=>{if(!e.target.closest('#menuPanel')&&!e.target.closest('#menuButton'))document.getElementById('menuPanel').classList.add('hidden')});
+
+let wizardIndex=0;
+const wizard=document.getElementById('businessWizard');
+const wizardSteps=[...wizard.querySelectorAll('.wizard-step')];
+const wizardPills=[...document.querySelectorAll('.step-pill')];
+const nafdacCategories=['Food and Beverages','Drugs and Medicines','Cosmetics and Skincare','Hair and Beauty Products','Personal Care Products','Medical Devices and Equipment','Herbal Medicines','Vitamins and Supplements','Chemicals and Industrial Products','Household Cleaning Products','Pesticides and Agrochemicals','Pet Products and Veterinary Supplies','Packaged Drinking Water','Food Additives','Disinfectants and Sanitizers'];
+function showWizardStep(){
+ wizardSteps.forEach((el,i)=>el.classList.toggle('hidden',i!==wizardIndex));
+ wizardPills.forEach((el,i)=>el.classList.toggle('active',i===wizardIndex));
+ document.getElementById('wizardBack').disabled=wizardIndex===0;
+ document.getElementById('wizardNext').classList.toggle('hidden',wizardIndex===4);
+ document.getElementById('wizardSubmit').classList.toggle('hidden',wizardIndex!==4);
+ document.getElementById('wizardStepLabel').textContent=`Step ${wizardIndex+1} of 5`;
+}
+function validateWizardStep(){
+ const fields=[...wizardSteps[wizardIndex].querySelectorAll('input,select,textarea')].filter(el=>!el.disabled && el.type!=='file' ? true : el.required);
+ for(const field of fields){
+  if(field.required && !field.checkValidity()){field.reportValidity();return false}
+ }
+ if(wizardIndex===2 && nafdacCategories.includes(document.getElementById('productCategory').value)){
+  const n=wizard.elements.namedItem('nafdacNumber');
+  if(!n.value.trim()){n.setCustomValidity('Enter the NAFDAC registration number for this category.');n.reportValidity();n.setCustomValidity('');return false}
+ }
+ if(wizardIndex===4){
+  const pass=wizard.elements.namedItem('password').value;
+  const confirm=wizard.elements.namedItem('confirmPassword').value;
+  if(pass!==confirm){alert('Password and confirm password do not match.');return false}
+ }
+ return true;
+}
+document.getElementById('wizardNext').onclick=()=>{if(validateWizardStep()){wizardIndex=Math.min(4,wizardIndex+1);showWizardStep()}};
+document.getElementById('wizardBack').onclick=()=>{wizardIndex=Math.max(0,wizardIndex-1);showWizardStep()};
+function updateNafdacFields(){
+ const applicable=nafdacCategories.includes(document.getElementById('productCategory').value);
+ document.getElementById('nafdacFields').classList.toggle('hidden',!applicable);
+ document.getElementById('nafdacDocumentFields').classList.toggle('hidden',!applicable);
+ wizard.elements.namedItem('nafdacNumber').required=applicable;
+ wizard.elements.namedItem('nafdacDocNumber').required=applicable;
+ wizard.elements.namedItem('authorizationDoc').required=applicable;
+}
+document.getElementById('productCategory').onchange=updateNafdacFields;
+wizard.onsubmit=e=>{
+ e.preventDefault();
+ if(!validateWizardStep())return;
+ const fd=new FormData(wizard),record={};
+ for(const [k,v] of fd.entries()){
+  if(v instanceof File){if(v.name){record[k]=v.name}}
+  else if(k!=='password'&&k!=='confirmPassword')record[k]=v;
+ }
+ record.registeredAt=new Date().toLocaleString();
+ record.registrationStatus='Pending admin approval';record.businessApproval='PENDING';
+ data.businesses.push(record);persist();
+ document.getElementById('businessMessage').textContent='Business registration submitted. Status: Pending admin approval. No real account or OTP has been created.';
+ wizard.reset();wizardIndex=0;document.getElementById('nafdacFields').classList.add('hidden');document.getElementById('nafdacDocumentFields').classList.add('hidden');wizard.elements.namedItem('nafdacNumber').required=false;wizard.elements.namedItem('nafdacDocNumber').required=false;wizard.elements.namedItem('authorizationDoc').required=false;showWizardStep();
+};
+
+const africanCountries=['Algeria', 'Angola', 'Benin', 'Botswana', 'Burkina Faso', 'Burundi', 'Cabo Verde', 'Cameroon', 'Central African Republic', 'Chad', 'Comoros', 'Democratic Republic of the Congo', 'Republic of the Congo', 'Côte d’Ivoire', 'Djibouti', 'Egypt', 'Equatorial Guinea', 'Eritrea', 'Eswatini', 'Ethiopia', 'Gabon', 'The Gambia', 'Ghana', 'Guinea', 'Guinea-Bissau', 'Kenya', 'Lesotho', 'Liberia', 'Libya', 'Madagascar', 'Malawi', 'Mali', 'Mauritania', 'Mauritius', 'Morocco', 'Mozambique', 'Namibia', 'Niger', 'Nigeria', 'Rwanda', 'São Tomé and Príncipe', 'Senegal', 'Seychelles', 'Sierra Leone', 'Somalia', 'South Africa', 'South Sudan', 'Sudan', 'Tanzania', 'Togo', 'Tunisia', 'Uganda', 'Zambia', 'Zimbabwe'];
+const fallbackRegions={
+ Nigeria:['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara','Federal Capital Territory'],
+ Ghana:['Ahafo','Ashanti','Bono','Bono East','Central','Eastern','Greater Accra','North East','Northern','Oti','Savannah','Upper East','Upper West','Volta','Western','Western North'],
+ Kenya:['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Garissa','Homa Bay','Isiolo','Kajiado','Kakamega','Kericho','Kiambu','Kilifi','Kirinyaga','Kisii','Kisumu','Kitui','Kwale','Laikipia','Lamu','Machakos','Makueni','Mandera','Marsabit','Meru','Migori','Mombasa','Murang’a','Nairobi','Nakuru','Nandi','Narok','Nyamira','Nyandarua','Nyeri','Samburu','Siaya','Taita-Taveta','Tana River','Tharaka-Nithi','Trans Nzoia','Turkana','Uasin Gishu','Vihiga','Wajir','West Pokot'],
+ 'South Africa':['Eastern Cape','Free State','Gauteng','KwaZulu-Natal','Limpopo','Mpumalanga','North West','Northern Cape','Western Cape']
+};
+const regionCache={};
+const reportCountrySelect=document.getElementById('reportCountry');reportCountrySelect.innerHTML='<option value="">Select an African country</option>'+africanCountries.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+reportCountrySelect.addEventListener('change',e=>populateRegionSelect(document.getElementById('reportState'),e.target.value));
+async function populateRegionSelect(select,country){
+ select.disabled=true;select.innerHTML='<option value="">Loading states / regions…</option>';
+ if(!country){select.innerHTML='<option value="">Select country first</option>';return}
+ let regions=regionCache[country];
+ if(!regions){
+  try{const response=await fetch('https://countriesnow.space/api/v0.1/countries/states',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country})});if(!response.ok)throw new Error('Could not load regions');const payload=await response.json();regions=(payload.data&&payload.data.states||[]).map(x=>typeof x==='string'?x:x.name).filter(Boolean);if(regions.length)regionCache[country]=regions;}
+  catch(error){regions=fallbackRegions[country]||[]}
+ }
+ if(!regions||!regions.length){select.innerHTML='<option value="">State list unavailable — please retry</option>';select.disabled=false;return}
+ select.innerHTML='<option value="">Select state / region</option>'+regions.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');select.disabled=false;
+}
+document.getElementById('businessCountry').addEventListener('change',e=>populateRegionSelect(document.getElementById('businessState'),e.target.value));
+const compareCountry=document.getElementById('compareCountry'),compareState=document.getElementById('compareState');
+compareCountry.addEventListener('change',()=>populateRegionSelect(compareState,compareCountry.value));
+document.querySelectorAll('.backToScanner').forEach(btn=>btn.onclick=()=>{
+ document.querySelectorAll('.panel').forEach(panel=>panel.classList.remove('active'));
+ document.getElementById('scan').classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
+});
+showWizardStep();
+
+render();
+startCamera();
+</script></body></html>
